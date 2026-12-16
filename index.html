@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<title>Keys</title>
+<!-- Güvenlik: bu sayfa yalnızca kendi dosyalarını yükler ve yalnızca api.anthropic.com adresine bağlanabilir. -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data: blob:; connect-src 'self' https://api.anthropic.com; manifest-src 'self'; worker-src 'self'; base-uri 'none'; form-action 'none'">
+<meta name="referrer" content="no-referrer">
+<meta name="robots" content="noindex">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#101010">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Keys">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<svg class="defs" aria-hidden="true">
+  <symbol id="i-menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h10M4 17h16"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-gear" viewBox="0 0 24 24"><path d="M4 8h9M19 8h1M4 16h1M11 16h9"/><circle cx="16" cy="8" r="2.6"/><circle cx="8" cy="16" r="2.6"/></symbol>
+  <symbol id="i-send" viewBox="0 0 24 24"><path d="M5 12h13M12 5.5 18.5 12 12 18.5"/></symbol>
+  <symbol id="i-stop" viewBox="0 0 24 24"><rect x="7" y="7" width="10" height="10" rx="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-clip" viewBox="0 0 24 24"><path d="m19 11.5-7.4 7.2a4.6 4.6 0 0 1-6.4-6.6l7.6-7.4a3 3 0 0 1 4.3 4.3l-7.4 7.2a1.4 1.4 0 0 1-2-2l6.6-6.4"/></symbol>
+  <symbol id="i-globe" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.2"/><path d="M3.8 12h16.4M12 3.8c5 5 5 11.4 0 16.4M12 3.8c-5 5-5 11.4 0 16.4"/></symbol>
+  <symbol id="i-dots" viewBox="0 0 24 24"><circle cx="5.5" cy="12" r="1.5" fill="currentColor"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/><circle cx="18.5" cy="12" r="1.5" fill="currentColor"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+  <symbol id="i-down" viewBox="0 0 24 24"><path d="m6 9.5 6 6 6-6"/></symbol>
+  <symbol id="i-logo" viewBox="0 0 24 24"><circle class="dot" cx="12" cy="12" r="12"/></symbol>
+</svg>
+
+<div id="app">
+  <aside id="side" aria-label="Sohbetler">
+    <div class="side-top">
+      <span class="brand"><svg class="logo"><use href="#i-logo"/></svg><span>Keys<small>Claude API ile çalışır</small></span></span>
+      <button class="icon only-drawer" data-act="close-side" aria-label="Listeyi kapat"><svg><use href="#i-x"/></svg></button>
+    </div>
+    <button class="new" data-act="new"><svg><use href="#i-plus"/></svg>Yeni sohbet</button>
+    <input id="q" type="search" placeholder="Sohbetlerde ara" aria-label="Sohbetlerde ara" autocomplete="off">
+    <nav id="list"></nav>
+    <button class="side-foot" data-act="settings">
+      <svg><use href="#i-gear"/></svg>
+      <span>Ayarlar</span>
+      <span id="month" class="num"></span>
+    </button>
+  </aside>
+  <div id="scrim" data-act="close-side"></div>
+
+  <main id="main">
+    <header id="bar">
+      <button class="icon" data-act="toggle-side" aria-label="Sohbet listesi"><svg><use href="#i-menu"/></svg></button>
+      <h1 id="title">Yeni sohbet</h1>
+      <span id="chatcost" class="num"></span>
+      <button class="icon" data-act="new" aria-label="Yeni sohbet"><svg><use href="#i-plus"/></svg></button>
+    </header>
+
+    <div id="scroll"><div id="msgs"></div></div>
+    <button id="jump" class="icon" data-act="jump" aria-label="En alta in" hidden><svg><use href="#i-down"/></svg></button>
+
+    <div id="dock">
+      <div id="files"></div>
+      <textarea id="input" rows="1" placeholder="Bir şey yaz" aria-label="Mesaj"></textarea>
+      <div class="tools">
+        <button class="icon" data-act="attach" aria-label="Fotoğraf veya dosya ekle"><svg><use href="#i-clip"/></svg></button>
+        <button class="chip" id="web" data-act="web" aria-pressed="false"><svg><use href="#i-globe"/></svg><span>Web</span></button>
+        <button class="chip model" data-act="models"><span id="mname"></span><svg><use href="#i-down"/></svg></button>
+        <button id="send" data-act="send" aria-label="Gönder"><svg><use href="#i-send"/></svg></button>
+      </div>
+      <input id="file" type="file" multiple hidden accept="image/*,application/pdf,text/*,.md,.csv,.json,.js,.ts,.py,.html,.css,.xml,.yml,.yaml,.sql,.log">
+    </div>
+  </main>
+</div>
+
+<section id="setup" hidden>
+  <div class="setup-in">
+    <svg class="logo big"><use href="#i-logo"/></svg>
+    <h2>Keys'e hoş geldin</h2>
+    <p>Bu uygulama kendi Claude API anahtarınla çalışır. Arada başka bir sunucu yoktur; mesajların doğrudan Anthropic'in API'sine gider.</p>
+    <label for="key">API anahtarı</label>
+    <p id="keep" class="small" hidden>Kayıtlı anahtarın duruyor. Değiştirmeyeceksen boş bırak.</p>
+    <input id="key" type="password" placeholder="sk-ant-…" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="pin1">Kilit şifresi belirle</label>
+    <input id="pin1" type="password" placeholder="En az 6 karakter" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+    <label for="pin2">Şifreyi tekrar yaz</label>
+    <input id="pin2" type="password" autocomplete="new-password" autocapitalize="off" spellcheck="false">
+    <p class="small">Anahtarın bu şifreyle şifrelenir ve uygulama her açılışta bunu sorar. Şifre hiçbir yere gönderilmez, unutursan geri getirilemez.</p>
+    <p id="keyerr" class="err" role="alert"></p>
+    <button class="primary" data-act="savekey">Bağlan</button>
+    <button class="plain wide" id="setcancel" data-act="setcancel" hidden>Vazgeç</button>
+    <p class="small">Anahtarı <a href="https://platform.claude.com/settings/keys" target="_blank" rel="noopener noreferrer">Claude Console</a> üzerinden alabilirsin. Anahtar sadece bu cihazda, şifreli saklanır.</p>
+    <p class="small">Keys kişisel bir uygulamadır, Anthropic'in resmi ürünü değildir.</p>
+  </div>
+</section>
+
+<section id="lock" hidden>
+  <div class="setup-in">
+    <svg class="logo big"><use href="#i-logo"/></svg>
+    <h2>Keys kilitli</h2>
+    <label for="pin">Kilit şifresi</label>
+    <input id="pin" type="password" autocomplete="current-password" autocapitalize="off" spellcheck="false">
+    <p id="pinerr" class="err" role="alert"></p>
+    <button class="primary" data-act="unlock">Aç</button>
+    <p class="small"><button class="linkish" data-act="forgot">Şifremi unuttum</button></p>
+  </div>
+</section>
+
+<dialog id="d-models" aria-labelledby="dm-t">
+  <div class="dh"><h2 id="dm-t">Model</h2><button class="icon" data-act="close" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <p class="small">Fiyatlar 1 milyon token içindir: giriş / çıkış.</p>
+    <div id="models"></div>
+    <h3>Düşünme gücü</h3>
+    <div id="effort" class="seg" role="group" aria-label="Düşünme gücü"></div>
+    <p class="small">Yükseldikçe daha dikkatli düşünür, daha çok para harcar.</p>
+  </div>
+</dialog>
+
+<dialog id="d-settings" aria-labelledby="ds-t">
+  <div class="dh"><h2 id="ds-t">Ayarlar</h2><button class="icon" data-act="close" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <h3>Harcama</h3>
+    <p><span id="spent" class="num"></span></p>
+    <label for="limit">Aylık sınır (dolar, boşsa sınır yok)</label>
+    <input id="limit" type="text" inputmode="decimal" placeholder="Örnek: 5" autocomplete="off">
+    <p class="small">Bu cihazdaki tahmindir. Kesin tutar ve kesin sınır için Claude Console'daki harcama ayarını kullan.</p>
+
+    <h3>Yazı boyutu</h3>
+    <div class="seg" id="size" role="group" aria-label="Yazı boyutu">
+      <button data-v="s">Küçük</button><button data-v="m">Normal</button><button data-v="l">Büyük</button>
+    </div>
+
+    <h3>Kişisel talimat</h3>
+    <label for="sys">Her sohbette geçerli olur</label>
+    <textarea id="sys" rows="4" placeholder="Örnek: Bana kısa cevap ver, adım adım anlat."></textarea>
+
+    <h3>Yedek</h3>
+    <div class="row">
+      <button class="plain" data-act="export">Yedek al</button>
+      <button class="plain" data-act="import">Yedek yükle</button>
+      <input id="bak" type="file" accept="application/json,.json" hidden>
+    </div>
+    <p class="small">Sohbetler yalnızca bu cihazdadır. Yedek dosyasına API anahtarı yazılmaz.</p>
+
+    <h3>Güvenlik</h3>
+    <p class="small" id="keymask"></p>
+    <div class="row">
+      <button class="plain" data-act="locknow">Şimdi kilitle</button>
+      <button class="plain" data-act="changekey">Anahtarı veya şifreyi değiştir</button>
+      <button class="plain danger" data-act="wipe">Bu cihazdaki her şeyi sil</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="d-chat" aria-labelledby="dc-t">
+  <div class="dh"><h2 id="dc-t">Sohbet</h2><button class="icon" data-act="close" aria-label="Kapat"><svg><use href="#i-x"/></svg></button></div>
+  <div class="db">
+    <label for="cname">Adı</label>
+    <input id="cname" type="text" maxlength="80" autocomplete="off">
+    <div class="row">
+      <button class="primary" data-act="rename">Kaydet</button>
+      <button class="plain danger" data-act="delchat">Sohbeti sil</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="d-ask" aria-labelledby="da-t">
+  <div class="db ask">
+    <h2 id="da-t"></h2>
+    <p id="da-p"></p>
+    <div class="row"><button class="plain" data-ask="0">Vazgeç</button><button class="primary" data-ask="1" id="da-ok"></button></div>
+  </div>
+</dialog>
+
+<div id="toast" role="status" aria-live="polite"></div>
+<script src="app.js"></script>
+</body>
+</html>
